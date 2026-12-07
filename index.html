@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ListaCerta</title>
+<meta name="theme-color" content="#033b2c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ListaCerta">
+<style>
+:root{
+  --escuro:#033b2c; --verde:#17873d; --verde2:#4cd263; --verde-claro:#dcf7e2;
+  --fundo:#eef3f0; --card:#fff; --texto:#10241b; --sub:#66776e; --linha:#e3ebe6;
+  --sobe:#c0392b; --desce:#2e8b57; --raio:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(var(--escuro) 0 220px,var(--fundo) 220px);color:var(--texto);padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+header{background:var(--escuro);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 30px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:23px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+header h1 .certa{color:var(--verde2)}
+header h1 svg{width:30px;height:30px}
+header .sync{margin-left:auto;font-size:12px;opacity:.85;font-weight:400}
+.mes-nav{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.mes-nav button{background:rgba(255,255,255,.12);border:0;color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px}
+.mes-nav span{font-size:16px;font-weight:600}
+main{padding:18px 14px;max-width:720px;margin:-18px auto 0;background:var(--fundo);border-radius:26px 26px 0 0;position:relative;z-index:6;min-height:calc(100vh - 120px)}
+.card{background:var(--card);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(3,59,44,.07)}
+.totais{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.totais .lbl{font-size:12px;color:var(--sub)}
+.totais .val{font-size:22px;font-weight:700}
+.totais .val.peq{font-size:16px;font-weight:600}
+.barra{height:8px;background:var(--linha);border-radius:4px;overflow:hidden;margin-top:10px}
+.barra div{height:100%;background:var(--verde2);transition:width .3s}
+.barra.estouro div{background:var(--sobe)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--linha);background:#fff;border-radius:20px;padding:6px 11px;font-size:13px;color:var(--texto)}
+.chip.on{color:#fff;border-color:transparent;font-weight:600}
+.titulo-sec{font-size:13px;color:var(--sub);text-transform:uppercase;letter-spacing:.04em;margin:16px 4px 8px;display:flex;justify-content:space-between;align-items:center}
+.item{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--linha)}
+.item:last-child{border-bottom:0}
+.item input[type=checkbox]{appearance:none;-webkit-appearance:none;width:26px;height:26px;border:2px solid #b9c6bf;border-radius:7px;flex-shrink:0;display:grid;place-items:center;margin:0;background:#fff}
+.item input[type=checkbox]:checked{background:var(--verde);border-color:var(--verde)}
+.item input[type=checkbox]:checked::after{content:"";width:6px;height:12px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.item .info{flex:1;min-width:0}
+.item .nome{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item.ok .nome{text-decoration:line-through;color:var(--sub)}
+.item .det{font-size:12.5px;color:var(--sub);margin-top:2px}
+.item .sub{font-weight:700;font-size:15px;text-align:right;white-space:nowrap}
+.item .pg{font-size:11px;padding:1px 6px;border-radius:8px;color:#fff;margin-left:4px}
+.tag{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:8px;white-space:nowrap}
+.tag.sobe{background:#fbe6e3;color:var(--sobe)}
+.tag.desce{background:#e2f3e8;color:var(--desce)}
+.tag.igual{background:#eee;color:var(--sub)}
+.btn{border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:600;background:var(--verde);color:#fff;width:100%}
+.btn.sec{background:var(--verde-claro);color:var(--verde)}
+.btn.perigo{background:#fbe6e3;color:var(--sobe)}
+.btn.peq{width:auto;padding:7px 12px;font-size:13px;border-radius:10px}
+.fab{position:fixed;right:16px;bottom:calc(80px + env(safe-area-inset-bottom));height:52px;padding:0 22px;border-radius:26px;background:var(--verde);color:#fff;border:0;font:600 16px Inter,system-ui,sans-serif;box-shadow:0 6px 16px rgba(23,135,61,.35);z-index:8;display:flex;align-items:center;gap:8px}
+.fab b{font-size:24px;font-weight:500;line-height:1}
+nav.abas{position:fixed;bottom:0;left:0;right:0;background:#fff;z-index:9;border-top:1px solid var(--linha);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:7}
+nav.abas button{flex:1;border:0;background:none;padding:9px 0 8px;font-size:11.5px;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.abas button .ic{display:block}
+nav.abas button.on{color:var(--verde);font-weight:700}
+.vazio{text-align:center;color:var(--sub);padding:24px 10px;font-size:14px}
+/* modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.modal-bg.on{display:flex}
+.modal{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.modal h2{margin:0 0 12px;font-size:18px}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+input[type=text],input[type=number],input[type=month],select{width:100%;padding:11px 12px;border:1px solid var(--linha);border-radius:10px;font-size:16px;background:#fff;color:var(--texto)}
+.lin2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dica{background:var(--verde-claro);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px;line-height:1.5}
+.acoes{display:flex;gap:8px;margin-top:16px}
+.acoes .btn{flex:1}
+/* gráfico */
+svg text{font-family:inherit}
+.tabela{width:100%;border-collapse:collapse;font-size:13.5px}
+.tabela th{text-align:left;color:var(--sub);font-weight:500;font-size:12px;padding:6px 4px;border-bottom:1px solid var(--linha)}
+.tabela td{padding:8px 4px;border-bottom:1px solid var(--linha)}
+.tabela td.n{text-align:right;white-space:nowrap}
+.legenda{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:6px}
+.legenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.busca{margin-bottom:10px}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#10241b;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;white-space:nowrap}
+.toast.on{opacity:.95}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<header>
+  <h1><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h3l2.5 12h11.5l2-8H6.2"/><circle cx="9" cy="20" r="1.4" fill="#fff"/><circle cx="18" cy="20" r="1.4" fill="#fff"/><path d="M8 11h11" stroke="#4cd263"/></svg><span>Lista<span class="certa">Certa</span></span> <span class="sync" id="syncStatus">local</span></h1>
+  <div class="mes-nav" id="mesNav">
+    <button onclick="mudaMes(-1)" aria-label="Mês anterior">‹</button>
+    <span id="mesLabel"></span>
+    <button onclick="mudaMes(1)" aria-label="Próximo mês">›</button>
+  </div>
+</header>
+
+<main>
+  <!-- ===== ABA LISTA ===== -->
+  <section id="aba-lista">
+    <div class="card">
+      <div class="totais">
+        <div><div class="lbl">Já comprado</div><div class="val" id="tComprado">R$ 0,00</div></div>
+        <div><div class="lbl">Total previsto da lista</div><div class="val peq" id="tPrevisto">R$ 0,00</div>
+          <div class="lbl" id="tFalta" style="margin-top:2px"></div></div>
+      </div>
+      <div id="orcBox" class="hidden">
+        <div class="barra" id="orcBarra"><div></div></div>
+        <div class="lbl" id="orcTxt" style="font-size:12px;color:var(--sub);margin-top:5px"></div>
+      </div>
+      <div id="porForma" class="legenda" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <div class="lbl" style="font-size:12px;color:var(--sub);margin-bottom:6px">Pagando com (vale para os próximos itens marcados)</div>
+      <div class="chips" id="formaChips"></div>
+    </div>
+
+    <div id="listaVaziaAcoes" class="card hidden">
+      <div class="vazio">Nenhum item neste mês ainda.</div>
+      <button class="btn sec" onclick="copiarMesAnterior()">↻ Trazer itens do mês anterior</button>
+    </div>
+
+    <div class="titulo-sec"><span>A comprar <span id="cFalta"></span></span>
+      <button class="btn sec peq" id="btnCopiar" onclick="copiarMesAnterior()">↻ Mês anterior</button></div>
+    <div class="card" id="listaFalta" style="padding:4px 12px"></div>
+
+    <div class="titulo-sec"><span>No carrinho <span id="cOk"></span></span></div>
+    <div class="card" id="listaOk" style="padding:4px 12px"></div>
+  </section>
+
+  <!-- ===== ABA GRÁFICO ===== -->
+  <section id="aba-grafico" class="hidden">
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:4px">Gasto por mês</div>
+      <div class="lbl" style="font-size:12px;color:var(--sub)">Soma dos itens marcados como comprados</div>
+      <div id="grafico" style="margin-top:10px"></div>
+      <div class="legenda" id="legGrafico"></div>
+    </div>
+    <div class="card">
+      <div class="totais" id="estat"></div>
+    </div>
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:8px">Maiores variações de preço neste mês</div>
+      <div id="variacoes"></div>
+    </div>
+  </section>
+
+  <!-- ===== ABA PREÇOS ===== -->
+  <section id="aba-precos" class="hidden">
+    <input type="text" class="busca" id="buscaPreco" placeholder="🔎 Buscar produto..." oninput="renderPrecos()">
+    <div class="card" style="padding:6px 10px">
+      <table class="tabela" id="tabPrecos"></table>
+    </div>
+  </section>
+
+  <!-- ===== ABA AJUSTES ===== -->
+  <section id="aba-ajustes" class="hidden">
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:6px">Orçamento do mês</div>
+      <label>Limite para <span id="orcMesNome"></span> (deixe vazio para não usar)</label>
+      <input type="text" inputmode="decimal" id="orcInput" placeholder="Ex.: 1.200,00" onchange="salvaOrcamento()">
+    </div>
+
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:6px">Integração com Minhas Finanças</div>
+      <div class="lbl" style="font-size:13px;color:var(--sub);line-height:1.5">Envia o total do mês separado por forma de pagamento (Ticket, Débito, Crédito, Cartão do André). Pode reenviar: o valor é atualizado, não duplica.</div>
+      <div id="integStatus" class="dica"></div>
+      <div class="acoes"><button class="btn" onclick="enviarFinancas()">Enviar mês para Finanças</button></div>
+      <div class="acoes"><button class="btn sec" onclick="copiarResumo()">Copiar resumo em texto</button></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:6px">Sincronização</div>
+      <div id="syncInfo" class="lbl" style="font-size:13px;color:var(--sub);line-height:1.5"></div>
+      <div class="acoes" id="syncBtns"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:600;margin-bottom:6px">Backup</div>
+      <div class="acoes">
+        <button class="btn sec" onclick="exportar()">Exportar (.json)</button>
+        <button class="btn sec" onclick="document.getElementById('arqImport').click()">Importar</button>
+      </div>
+      <input type="file" id="arqImport" accept=".json,application/json" class="hidden" onchange="importar(event)">
+    </div>
+  </section>
+</main>
+
+<button class="fab" id="fab" onclick="abrirItem()"><b>+</b> Adicionar item</button>
+
+<nav class="abas">
+  <button class="on" data-aba="lista" onclick="trocaAba('lista')"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Lista</button>
+  <button data-aba="grafico" onclick="trocaAba('grafico')"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Gráfico</button>
+  <button data-aba="precos" onclick="trocaAba('precos')"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>Preços</button>
+  <button data-aba="ajustes" onclick="trocaAba('ajustes')"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
+</nav>
+
+<!-- Modal item -->
+<div class="modal-bg" id="modalItem" onclick="if(event.target===this)fecharItem()">
+  <div class="modal">
+    <h2 id="mTitulo">Novo item</h2>
+    <label>Produto</label>
+    <input type="text" id="mNome" list="dlProdutos" autocomplete="off" placeholder="Ex.: Arroz 5kg" oninput="atualizaDica()">
+    <datalist id="dlProdutos"></datalist>
+    <div class="lin2">
+      <div><label>Quantidade</label><input type="text" inputmode="decimal" id="mQtd" value="1" oninput="atualizaDica()"></div>
+      <div><label>Valor unitário (R$)</label><input type="text" inputmode="decimal" id="mVu" placeholder="0,00" oninput="atualizaDica()"></div>
+    </div>
+    <div id="mPgBox">
+      <label>Pago com</label>
+      <select id="mPg"></select>
+    </div>
+    <div class="dica" id="mDica"></div>
+    <div class="acoes">
+      <button class="btn perigo hidden" id="mExcluir" onclick="excluirItem()">Excluir</button>
+      <button class="btn sec" onclick="fecharItem()">Cancelar</button>
+      <button class="btn" onclick="salvarItem()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Firebase (só é usado se a configuração abaixo for preenchida) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* =====================================================================
+   CONFIGURAÇÃO FIREBASE
+   Cole aqui o MESMO firebaseConfig do app Minhas Finanças (projeto financas-a8955).
+   Se deixar null, o app funciona só neste aparelho (sem sincronizar).
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCKKJjK6gz4MhByI0Kv_5SZ8ta4fTUfhs8",
+  authDomain: "financas-a8955.firebaseapp.com",
+  projectId: "financas-a8955",
+  storageBucket: "financas-a8955.firebasestorage.app",
+  messagingSenderId: "900343784733",
+  appId: "1:900343784733:web:1bff41693287ce99266df4"
+};
+/* Exemplo:
+const FIREBASE_CONFIG = {
+  apiKey: "...",
+  authDomain: "financas-a8955.firebaseapp.com",
+  projectId: "financas-a8955",
+  storageBucket: "...",
+  messagingSenderId: "...",
+  appId: "..."
+};
+*/
+const DOC_DADOS = ['compras', 'casa'];          // onde ficam as listas (compartilhado com o André)
+const COL_INTEGRACAO = 'integracaoCompras';     // onde o app de Finanças vai ler os totais
+
+const FORMAS = [
+  {id:'ticket', nome:'Ticket',        cor:'#e07a1f'},
+  {id:'debito', nome:'Débito',        cor:'#2b7a78'},
+  {id:'credito',nome:'Crédito',       cor:'#7b5ea7'},
+  {id:'andre',  nome:'Cartão André',  cor:'#3a6ea5'},
+];
+const formaPorId = id => FORMAS.find(f => f.id === id) || FORMAS[0];
+
+/* ===================== ESTADO ===================== */
+const LS_KEY = 'minhasCompras.v1'; // (nome interno mantido)
+let S = carregarLocal();
+let mesAtual = mesHoje();
+let abaAtual = 'lista';
+let editandoId = null;
+
+function estadoVazio(){ return {meses:{}, orcamento:{}, formaPadrao:'ticket', enviado:{}, updatedAt:0}; }
+function carregarLocal(){
+  try{ const s = JSON.parse(localStorage.getItem(LS_KEY)); if(s && s.meses) return Object.assign(estadoVazio(), s); }catch(e){}
+  return estadoVazio();
+}
+function salvar(){
+  S.updatedAt = Date.now();
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+  agendarNuvem();
+}
+function mes(m = mesAtual){ if(!S.meses[m]) S.meses[m] = {itens:[]}; return S.meses[m]; }
+
+/* ===================== UTIL ===================== */
+function mesHoje(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
+function somaMes(m, n){ let [a,b] = m.split('-').map(Number); b += n; while(b>12){b-=12;a++} while(b<1){b+=12;a--} return a+'-'+String(b).padStart(2,'0'); }
+function nomeMes(m, curto){ const [a,b] = m.split('-').map(Number);
+  const s = new Date(a, b-1, 1).toLocaleDateString('pt-BR', curto ? {month:'short'} : {month:'long', year:'numeric'});
+  return curto ? s.replace('.','') : s.charAt(0).toUpperCase() + s.slice(1); }
+const brl = v => (v||0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+function num(s){ if(typeof s === 'number') return s; s = String(s||'').trim().replace(/\s/g,'').replace('R$','');
+  if(s.includes(',')) s = s.replace(/\./g,'').replace(',','.'); const n = parseFloat(s); return isNaN(n) ? 0 : n; }
+const fmtNum = n => (Math.round(n*1000)/1000).toLocaleString('pt-BR');
+const chave = s => String(s||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+function toast(t){ const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove('on'), 2200); }
+
+/* ===================== HISTÓRICO DE PREÇOS ===================== */
+// Preços de meses ANTERIORES ao mês informado (itens comprados com valor > 0)
+function historico(nome, ateMes = mesAtual){
+  const k = chave(nome), regs = [];
+  Object.keys(S.meses).filter(m => m < ateMes).sort().forEach(m => {
+    S.meses[m].itens.forEach(it => { if(it.ok && it.vu > 0 && chave(it.nome) === k) regs.push({mes:m, vu:it.vu}); });
+  });
+  if(!regs.length) return null;
+  const vals = regs.map(r => r.vu);
+  return { ultimo: regs[regs.length-1].vu, ultimoMes: regs[regs.length-1].mes,
+           media: vals.reduce((a,b)=>a+b,0)/vals.length, min: Math.min(...vals), max: Math.max(...vals), n: regs.length };
+}
+function tagComparacao(vu, h){
+  if(!h || !(vu > 0)) return '';
+  const d = (vu - h.media) / h.media * 100;
+  if(Math.abs(d) < 2) return '<span class="tag igual">na média</span>';
+  return d > 0 ? `<span class="tag sobe">▲ ${d.toFixed(0)}%</span>` : `<span class="tag desce">▼ ${Math.abs(d).toFixed(0)}%</span>`;
+}
+function todosProdutos(){
+  const mapa = {};
+  Object.keys(S.meses).sort().forEach(m => S.meses[m].itens.forEach(it => { mapa[chave(it.nome)] = it.nome.trim(); }));
+  return Object.values(mapa).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+}
+
+/* ===================== RENDER LISTA ===================== */
+function totaisMes(m = mesAtual){
+  const itens = (S.meses[m] || {itens:[]}).itens;
+  let comprado = 0, previsto = 0; const porForma = {};
+  itens.forEach(it => { const v = it.qtd * it.vu; previsto += v;
+    if(it.ok){ comprado += v; porForma[it.pg] = (porForma[it.pg]||0) + v; } });
+  return {comprado, previsto, porForma, n: itens.length, nOk: itens.filter(i=>i.ok).length};
+}
+
+function linhaItem(it){
+  const sub = it.qtd * it.vu, h = historico(it.nome), f = formaPorId(it.pg);
+  const det = it.vu > 0 ? `${fmtNum(it.qtd)} × ${brl(it.vu)}` : `${fmtNum(it.qtd)} un. · <i>sem preço</i>`;
+  const ref = h ? ` · média ${brl(h.media)}` : '';
+  return `<div class="item ${it.ok?'ok':''}">
+    <input type="checkbox" ${it.ok?'checked':''} onchange="marcar('${it.id}', this.checked)" aria-label="Comprado">
+    <div class="info" onclick="abrirItem('${it.id}')">
+      <div class="nome">${esc(it.nome)}</div>
+      <div class="det">${det}${ref} ${tagComparacao(it.vu, h)}</div>
+    </div>
+    <div class="sub" onclick="abrirItem('${it.id}')">${brl(sub)}${it.ok ? `<br><span class="pg" style="background:${f.cor}">${f.nome}</span>` : ''}</div>
+  </div>`;
+}
+
+function renderLista(){
+  const itens = mes().itens;
+  const falta = itens.filter(i=>!i.ok).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  const ok = itens.filter(i=>i.ok);
+  document.getElementById('listaFalta').innerHTML = falta.length ? falta.map(linhaItem).join('') : `<div class="vazio">${itens.length ? 'Tudo comprado! 🎉' : 'Toque em “Adicionar item” para começar.'}</div>`;
+  document.getElementById('listaOk').innerHTML = ok.length ? ok.map(linhaItem).join('') : '<div class="vazio">Nada marcado ainda.</div>';
+  document.getElementById('cFalta').textContent = falta.length ? `(${falta.length})` : '';
+  document.getElementById('cOk').textContent = ok.length ? `(${ok.length})` : '';
+  document.getElementById('listaVaziaAcoes').classList.toggle('hidden', itens.length > 0 || !temMesAnterior());
+  document.getElementById('btnCopiar').classList.toggle('hidden', !temMesAnterior());
+
+  const t = totaisMes();
+  document.getElementById('tComprado').textContent = brl(t.comprado);
+  document.getElementById('tPrevisto').textContent = brl(t.previsto);
+  document.getElementById('tFalta').textContent = t.previsto - t.comprado > 0.004 ? `faltam ${brl(t.previsto - t.comprado)}` : '';
+  document.getElementById('porForma').innerHTML = FORMAS.filter(f => t.porForma[f.id]).map(f =>
+    `<span><i style="background:${f.cor}"></i>${f.nome}: <b>${brl(t.porForma[f.id])}</b></span>`).join('');
+
+  const orc = S.orcamento[mesAtual];
+  document.getElementById('orcBox').classList.toggle('hidden', !orc);
+  if(orc){
+    const p = t.comprado / orc * 100;
+    const b = document.getElementById('orcBarra');
+    b.firstElementChild.style.width = Math.min(100, p) + '%';
+    b.classList.toggle('estouro', p > 100);
+    document.getElementById('orcTxt').textContent = p > 100
+      ? `Passou ${brl(t.comprado - orc)} do orçamento de ${brl(orc)}`
+      : `${p.toFixed(0)}% do orçamento de ${brl(orc)} · sobra ${brl(orc - t.comprado)}`;
+  }
+
+  document.getElementById('formaChips').innerHTML = FORMAS.map(f =>
+    `<button class="chip ${S.formaPadrao===f.id?'on':''}" style="${S.formaPadrao===f.id?`background:${f.cor}`:''}" onclick="setForma('${f.id}')">${f.nome}</button>`).join('');
+}
+
+function temMesAnterior(){ return Object.keys(S.meses).some(m => m < mesAtual && S.meses[m].itens.length); }
+
+/* ===================== AÇÕES LISTA ===================== */
+function setForma(id){ S.formaPadrao = id; salvar(); renderLista(); }
+function marcar(id, v){
+  const it = mes().itens.find(i => i.id === id); if(!it) return;
+  it.ok = v; if(v) it.pg = S.formaPadrao;
+  salvar(); renderLista();
+  if(v && !(it.vu > 0)){ abrirItem(id); toast('Informe o valor pago'); }
+}
+function copiarMesAnterior(){
+  const ant = Object.keys(S.meses).filter(m => m < mesAtual && S.meses[m].itens.length).sort().pop();
+  if(!ant) return toast('Nenhum mês anterior com itens');
+  const atuais = new Set(mes().itens.map(i => chave(i.nome)));
+  let n = 0;
+  S.meses[ant].itens.forEach(it => {
+    if(atuais.has(chave(it.nome))) return;
+    const h = historico(it.nome);
+    mes().itens.push({id:uid(), nome:it.nome, qtd:it.qtd, vu: h ? h.ultimo : it.vu, ok:false, pg:S.formaPadrao});
+    atuais.add(chave(it.nome)); n++;
+  });
+  salvar(); renderLista(); toast(n ? `${n} itens trazidos de ${nomeMes(ant)}` : 'Os itens já estão na lista');
+}
+
+/* ===================== MODAL ITEM ===================== */
+function abrirItem(id){
+  editandoId = id || null;
+  const it = id ? mes().itens.find(i => i.id === id) : null;
+  document.getElementById('mTitulo').textContent = it ? 'Editar item' : 'Novo item';
+  document.getElementById('mNome').value = it ? it.nome : '';
+  document.getElementById('mQtd').value = it ? fmtNum(it.qtd) : '1';
+  document.getElementById('mVu').value = it && it.vu ? it.vu.toFixed(2).replace('.',',') : '';
+  document.getElementById('mPg').innerHTML = FORMAS.map(f => `<option value="${f.id}">${f.nome}</option>`).join('');
+  document.getElementById('mPg').value = it ? (it.pg || S.formaPadrao) : S.formaPadrao;
+  document.getElementById('mPgBox').classList.toggle('hidden', !(it && it.ok));
+  document.getElementById('mExcluir').classList.toggle('hidden', !it);
+  document.getElementById('dlProdutos').innerHTML = todosProdutos().map(p => `<option value="${esc(p)}">`).join('');
+  document.getElementById('modalItem').classList.add('on');
+  atualizaDica(true);
+  if(!it) setTimeout(()=>document.getElementById('mNome').focus(), 50);
+}
+function fecharItem(){ document.getElementById('modalItem').classList.remove('on'); }
+function atualizaDica(inicial){
+  const nome = document.getElementById('mNome').value, vuEl = document.getElementById('mVu');
+  const h = nome.trim() ? historico(nome) : null;
+  if(inicial) vuEl._editado = !!editandoId;
+  if(!inicial && document.activeElement === vuEl) vuEl._editado = true;
+  // Sugere o último preço automaticamente em item novo (até a pessoa digitar o valor)
+  if(!vuEl._editado && document.activeElement !== vuEl) vuEl.value = h ? h.ultimo.toFixed(2).replace('.',',') : '';
+  const qtd = num(document.getElementById('mQtd').value), vu = num(vuEl.value);
+  let html = `Subtotal: <b>${brl(qtd*vu)}</b>`;
+  if(h){
+    html += `<br>Última compra (${nomeMes(h.ultimoMes)}): <b>${brl(h.ultimo)}</b>`
+         +  `<br>Média de ${h.n} compra${h.n>1?'s':''}: <b>${brl(h.media)}</b> · menor ${brl(h.min)} · maior ${brl(h.max)}`;
+    if(vu > 0){ const d = (vu-h.media)/h.media*100;
+      html += `<br>${Math.abs(d)<2 ? '➖ Preço na média' : d>0 ? `🔺 <b style="color:var(--sobe)">${d.toFixed(0)}% acima</b> da média` : `🔻 <b style="color:var(--desce)">${Math.abs(d).toFixed(0)}% abaixo</b> da média — vale a pena!`}`; }
+  } else if(nome.trim()) html += '<br><span style="color:var(--sub)">Primeira vez deste produto — sem histórico ainda.</span>';
+  document.getElementById('mDica').innerHTML = html;
+}
+function salvarItem(){
+  const nome = document.getElementById('mNome').value.trim();
+  if(!nome) return toast('Informe o produto');
+  const qtd = num(document.getElementById('mQtd').value) || 1, vu = num(document.getElementById('mVu').value);
+  if(editandoId){
+    const it = mes().itens.find(i => i.id === editandoId);
+    Object.assign(it, {nome, qtd, vu}); if(it.ok) it.pg = document.getElementById('mPg').value;
+  } else {
+    const ex = mes().itens.find(i => chave(i.nome) === chave(nome));
+    if(ex && !confirm(`"${ex.nome}" já está na lista. Adicionar outro mesmo assim?`)) return;
+    mes().itens.push({id:uid(), nome, qtd, vu, ok:false, pg:S.formaPadrao});
+  }
+  document.getElementById('mVu')._editado = false;
+  salvar(); fecharItem(); renderLista();
+}
+function excluirItem(){
+  if(!confirm('Excluir este item?')) return;
+  mes().itens = mes().itens.filter(i => i.id !== editandoId);
+  salvar(); fecharItem(); renderLista();
+}
+
+/* ===================== GRÁFICO / ESTATÍSTICA ===================== */
+function renderGrafico(){
+  const meses = []; for(let i=11;i>=0;i--) meses.push(somaMes(mesAtual, -i));
+  const dados = meses.map(m => ({m, ...totaisMes(m)}));
+  const comDados = dados.filter(d => d.comprado > 0);
+  const W = 340, H = 210, pl = 8, pb = 34, pt = 22, bw = (W - pl*2) / 12;
+  const max = Math.max(1, ...dados.map(d => d.comprado), ...meses.map(m => S.orcamento[m]||0)) * 1.12;
+  const media = comDados.length ? comDados.reduce((a,d)=>a+d.comprado,0)/comDados.length : 0;
+  const y = v => pt + (H - pt - pb) * (1 - v/max);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gasto por mês">`;
+  dados.forEach((d,i) => {
+    const x = pl + i*bw + bw*0.15, w = bw*0.7, atual = d.m === mesAtual;
+    if(d.comprado > 0){
+      // barras empilhadas por forma de pagamento
+      let base = H - pb;
+      FORMAS.forEach(f => { const v = d.porForma[f.id]; if(!v) return;
+        const h = (H-pt-pb) * v/max; base -= h;
+        svg += `<rect x="${x}" y="${base}" width="${w}" height="${h}" fill="${f.cor}" opacity="${atual?1:.75}"><title>${nomeMes(d.m)} · ${f.nome}: ${brl(v)}</title></rect>`; });
+      if(atual || dados.length <= 6 || i % 2 === (11 % 2))
+        svg += `<text x="${x+w/2}" y="${y(d.comprado)-4}" font-size="8.5" text-anchor="middle" fill="#10241b" font-weight="${atual?700:400}">${Math.round(d.comprado)}</text>`;
+    }
+    const orc = S.orcamento[d.m];
+    if(orc) svg += `<line x1="${x-2}" x2="${x+w+2}" y1="${y(orc)}" y2="${y(orc)}" stroke="#c0392b" stroke-width="2"/>`;
+    svg += `<text x="${x+w/2}" y="${H-pb+14}" font-size="9.5" text-anchor="middle" fill="${atual?'#17873d':'#6b7a72'}" font-weight="${atual?700:400}">${nomeMes(d.m,true)}</text>`;
+    if(d.m.endsWith('-01') || i===0) svg += `<text x="${x+w/2}" y="${H-pb+25}" font-size="8" text-anchor="middle" fill="#9aa59f">${d.m.slice(0,4)}</text>`;
+  });
+  if(media) svg += `<line x1="${pl}" x2="${W-pl}" y1="${y(media)}" y2="${y(media)}" stroke="#10241b" stroke-dasharray="4 3" stroke-width="1"/>`
+                 + `<text x="${pl+2}" y="${y(media)-3}" font-size="8.5" text-anchor="start" fill="#10241b">média ${Math.round(media)}</text>`;
+  svg += `<line x1="${pl}" x2="${W-pl}" y1="${H-pb}" y2="${H-pb}" stroke="#e5e2d8"/></svg>`;
+  document.getElementById('grafico').innerHTML = comDados.length ? svg : '<div class="vazio">Marque itens como comprados para ver o gráfico.</div>';
+  document.getElementById('legGrafico').innerHTML = FORMAS.map(f => `<span><i style="background:${f.cor}"></i>${f.nome}</span>`).join('')
+    + '<span>┄ média</span>' + (Object.keys(S.orcamento).length ? '<span><i style="background:#c0392b;height:3px"></i>orçamento</span>' : '');
+
+  // estatísticas
+  const atual = totaisMes(mesAtual).comprado, ant = totaisMes(somaMes(mesAtual,-1)).comprado;
+  const varAnt = ant ? (atual-ant)/ant*100 : null, varMed = media ? (atual-media)/media*100 : null;
+  const fmtVar = v => v === null ? '—' : Math.abs(v) < 0.5 ? 'igual' : `<span style="color:${v>0?'var(--sobe)':'var(--desce)'}">${v>0?'▲':'▼'} ${Math.abs(v).toFixed(0)}%</span>`;
+  const maior = comDados.slice().sort((a,b)=>b.comprado-a.comprado)[0];
+  document.getElementById('estat').innerHTML = `
+    <div><div class="lbl">${nomeMes(mesAtual)}</div><div class="val peq">${brl(atual)}</div></div>
+    <div><div class="lbl">Média mensal (${comDados.length} meses)</div><div class="val peq">${brl(media)}</div></div>
+    <div><div class="lbl">vs. mês anterior</div><div class="val peq">${fmtVar(varAnt)}</div></div>
+    <div><div class="lbl">vs. média</div><div class="val peq">${fmtVar(varMed)}</div></div>
+    <div><div class="lbl">Mês mais caro</div><div class="val peq">${maior ? nomeMes(maior.m,true)+' · '+brl(maior.comprado) : '—'}</div></div>
+    <div><div class="lbl">Itens comprados no mês</div><div class="val peq">${totaisMes(mesAtual).nOk}</div></div>`;
+
+  // variações de preço
+  const vars = mes().itens.filter(it => it.vu > 0).map(it => { const h = historico(it.nome); return h ? {it, h, d:(it.vu-h.media)/h.media*100} : null; })
+    .filter(Boolean).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,10);
+  document.getElementById('variacoes').innerHTML = vars.length ? `<table class="tabela"><tr><th>Produto</th><th style="text-align:right">Agora</th><th style="text-align:right">Média</th><th></th></tr>`
+    + vars.map(v => `<tr><td>${esc(v.it.nome)}</td><td class="n">${brl(v.it.vu)}</td><td class="n">${brl(v.h.media)}</td><td class="n">${tagComparacao(v.it.vu, v.h)}</td></tr>`).join('') + '</table>'
+    : '<div class="vazio">Aparece a partir do segundo mês de uso.</div>';
+}
+
+/* ===================== PREÇOS ===================== */
+function renderPrecos(){
+  const q = chave(document.getElementById('buscaPreco').value);
+  const prox = somaMes(mesHoje(), 1); // inclui o mês corrente no histórico
+  const linhas = todosProdutos().filter(p => !q || chave(p).includes(q)).map(p => ({p, h: historico(p, prox)})).filter(x => x.h);
+  document.getElementById('tabPrecos').innerHTML = linhas.length
+    ? `<tr><th>Produto</th><th style="text-align:right">Último</th><th style="text-align:right">Média</th><th style="text-align:right">Menor</th></tr>`
+      + linhas.map(x => `<tr><td>${esc(x.p)}<div style="font-size:11px;color:var(--sub)">${x.h.n}× · ${nomeMes(x.h.ultimoMes,true)}/${x.h.ultimoMes.slice(2,4)}</div></td>
+        <td class="n">${brl(x.h.ultimo)}</td><td class="n">${brl(x.h.media)}</td><td class="n">${brl(x.h.min)}</td></tr>`).join('')
+    : '<tr><td class="vazio">Os preços aparecem aqui depois que você marcar itens como comprados.</td></tr>';
+}
+
+/* ===================== AJUSTES ===================== */
+function renderAjustes(){
+  document.getElementById('orcMesNome').textContent = nomeMes(mesAtual);
+  const o = S.orcamento[mesAtual]; document.getElementById('orcInput').value = o ? o.toFixed(2).replace('.',',') : '';
+  const t = totaisMes(), env = S.enviado[mesAtual];
+  let txt = FORMAS.filter(f => t.porForma[f.id]).map(f => `${f.nome}: <b>${brl(t.porForma[f.id])}</b>`).join('<br>') || 'Nenhum item comprado neste mês.';
+  if(env) txt += `<br><span style="color:var(--sub)">Último envio: ${new Date(env).toLocaleString('pt-BR')}</span>`;
+  if(!db) txt += '<br><span style="color:var(--sobe)">Para enviar, configure o Firebase e entre com sua conta.</span>';
+  document.getElementById('integStatus').innerHTML = txt;
+  renderSync();
+}
+function salvaOrcamento(){ const v = num(document.getElementById('orcInput').value);
+  if(v > 0) S.orcamento[mesAtual] = v; else delete S.orcamento[mesAtual]; salvar(); toast('Orçamento salvo'); }
+
+async function enviarFinancas(){
+  if(!db || !usuario) return toast('Entre com sua conta (Sincronização) primeiro');
+  const t = totaisMes(); const itens = mes().itens.filter(i => i.ok);
+  if(!itens.length) return toast('Nenhum item comprado neste mês');
+  const batch = db.batch();
+  FORMAS.forEach(f => {
+    const ref = db.collection(COL_INTEGRACAO).doc(`${mesAtual}_${f.id}`);
+    if(t.porForma[f.id]) batch.set(ref, {
+      mes: mesAtual, forma: f.id, formaNome: f.nome, valor: Math.round(t.porForma[f.id]*100)/100,
+      descricao: `Supermercado ${nomeMes(mesAtual)} (${f.nome})`, categoria: 'Mercado',
+      qtdItens: itens.filter(i => i.pg === f.id).length, origem: 'ListaCerta',
+      atualizadoEm: Date.now(), atualizadoPor: usuario.email });
+    else batch.delete(ref);
+  });
+  try{ await batch.commit(); S.enviado[mesAtual] = Date.now(); salvar(); renderAjustes(); toast('Enviado para Finanças ✔'); }
+  catch(e){ console.error(e); alert('Não foi possível enviar: ' + e.message + '\n\nVerifique as regras do Firestore para a coleção "' + COL_INTEGRACAO + '".'); }
+}
+function copiarResumo(){
+  const t = totaisMes();
+  let s = `🛒 ListaCerta · ${nomeMes(mesAtual)}\nTotal comprado: ${brl(t.comprado)}\n`;
+  FORMAS.forEach(f => { if(t.porForma[f.id]) s += `• ${f.nome}: ${brl(t.porForma[f.id])}\n`; });
+  navigator.clipboard?.writeText(s).then(()=>toast('Resumo copiado'), ()=>alert(s));
+}
+function exportar(){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], {type:'application/json'}));
+  a.download = `listacerta-${new Date().toISOString().slice(0,10)}.json`; a.click();
+}
+function importar(ev){
+  const f = ev.target.files[0]; if(!f) return;
+  f.text().then(txt => { const d = JSON.parse(txt); if(!d.meses) throw 0;
+    if(!confirm('Substituir os dados atuais pelos do arquivo?')) return;
+    S = Object.assign(estadoVazio(), d); salvar(); render(); toast('Dados importados'); })
+   .catch(() => alert('Arquivo inválido')); ev.target.value = '';
+}
+
+/* ===================== NAVEGAÇÃO ===================== */
+function trocaAba(a){
+  abaAtual = a;
+  ['lista','grafico','precos','ajustes'].forEach(x => document.getElementById('aba-'+x).classList.toggle('hidden', x!==a));
+  document.querySelectorAll('nav.abas button').forEach(b => b.classList.toggle('on', b.dataset.aba===a));
+  document.getElementById('fab').classList.toggle('hidden', a!=='lista');
+  document.getElementById('mesNav').classList.toggle('hidden', a==='precos');
+  render(); window.scrollTo(0,0);
+}
+function mudaMes(n){ mesAtual = somaMes(mesAtual, n); render(); }
+function render(){
+  document.getElementById('mesLabel').textContent = nomeMes(mesAtual);
+  if(abaAtual==='lista') renderLista();
+  if(abaAtual==='grafico') renderGrafico();
+  if(abaAtual==='precos') renderPrecos();
+  if(abaAtual==='ajustes') renderAjustes();
+}
+
+/* ===================== FIREBASE / SINCRONIZAÇÃO ===================== */
+let db = null, auth = null, usuario = null, timerNuvem = null, unsub = null, aplicandoRemoto = false;
+function setSync(t){ document.getElementById('syncStatus').textContent = t; }
+function renderSync(){
+  const info = document.getElementById('syncInfo'), btns = document.getElementById('syncBtns');
+  if(!FIREBASE_CONFIG){ info.innerHTML = 'Funcionando só neste aparelho. Para sincronizar com o André e com o app de Finanças, cole o <b>firebaseConfig</b> no início do arquivo index.html.'; btns.innerHTML = ''; return; }
+  if(usuario){ info.innerHTML = `Conectada como <b>${esc(usuario.email)}</b>. As listas sincronizam automaticamente.`;
+    btns.innerHTML = '<button class="btn sec" onclick="auth.signOut()">Sair</button>'; }
+  else { info.innerHTML = 'Entre com a mesma conta Google do app de Finanças.';
+    btns.innerHTML = '<button class="btn" onclick="entrar()">Entrar com Google</button>'; }
+}
+function entrar(){
+  const p = new firebase.auth.GoogleAuthProvider();
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  (standalone ? auth.signInWithRedirect(p) : auth.signInWithPopup(p)).catch(e => alert('Erro ao entrar: ' + e.message));
+}
+function agendarNuvem(){
+  if(!db || !usuario || aplicandoRemoto) return;
+  setSync('salvando…'); clearTimeout(timerNuvem);
+  timerNuvem = setTimeout(async () => {
+    try{ await db.collection(DOC_DADOS[0]).doc(DOC_DADOS[1]).set(JSON.parse(JSON.stringify(S))); setSync('☁ sincronizado'); }
+    catch(e){ console.error(e); setSync('⚠ erro ao salvar'); }
+  }, 700);
+}
+function iniciarFirebase(){
+  if(!FIREBASE_CONFIG || typeof firebase === 'undefined') return;
+  firebase.initializeApp(FIREBASE_CONFIG);
+  auth = firebase.auth(); db = firebase.firestore();
+  try{ db.enablePersistence({synchronizeTabs:true}).catch(()=>{}); }catch(e){}
+  auth.onAuthStateChanged(u => {
+    usuario = u; if(unsub){ unsub(); unsub = null; }
+    if(!u){ setSync('local'); renderSync(); return; }
+    setSync('conectando…');
+    unsub = db.collection(DOC_DADOS[0]).doc(DOC_DADOS[1]).onSnapshot(snap => {
+      const r = snap.data();
+      if(!r){ agendarNuvem(); return; }                       // primeira vez: sobe os dados locais
+      if((r.updatedAt||0) > (S.updatedAt||0)){                 // versão da nuvem é mais nova
+        aplicandoRemoto = true; S = Object.assign(estadoVazio(), r);
+        localStorage.setItem(LS_KEY, JSON.stringify(S)); aplicandoRemoto = false;
+        if(!document.getElementById('modalItem').classList.contains('on')) render();
+      } else if((r.updatedAt||0) < (S.updatedAt||0)) agendarNuvem();
+      setSync('☁ sincronizado');
+    }, e => { console.error(e); setSync('⚠ sem permissão'); });
+    renderSync();
+  });
+}
+
+/* ===================== INÍCIO ===================== */
+iniciarFirebase();
+render();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
