@@ -51,7 +51,7 @@ main{padding:18px 14px;max-width:720px;margin:-18px auto 0;background:var(--fund
 .item.ok .nome{text-decoration:line-through;color:var(--sub)}
 .item .det{font-size:12.5px;color:var(--sub);margin-top:2px}
 .item .sub{font-weight:700;font-size:15px;text-align:right;white-space:nowrap}
-.item .pg{font-size:11px;padding:1px 6px;border-radius:8px;color:#fff;margin-left:4px}
+.pg{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:8px;color:#fff;margin-left:4px}
 .tag{font-size:11.5px;font-weight:600;padding:1px 6px;border-radius:8px;white-space:nowrap}
 .tag.sobe{background:#fbe6e3;color:var(--sobe)}
 .tag.desce{background:#e2f3e8;color:var(--desce)}
@@ -87,9 +87,18 @@ svg text{font-family:inherit}
 .legenda{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:6px}
 .legenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .busca{margin-bottom:10px}
-.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#10241b;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;white-space:nowrap}
+.toast{position:fixed;left:50%;top:calc(120px + env(safe-area-inset-top));transform:translateX(-50%);background:#10241b;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30;white-space:nowrap}
 .toast.on{opacity:.95}
 .hidden{display:none!important}
+.caixa{position:fixed;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:8;background:var(--escuro);color:#fff;border-radius:18px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:696px;margin:0 auto}
+.caixa>div{flex:1}.caixa .lbl{font-size:12px;opacity:.8}.caixa .val{font-size:20px;font-weight:800}
+.caixa .btn{width:auto;background:var(--verde2);color:var(--escuro);padding:12px 16px}
+body.com-caixa .fab{bottom:calc(146px + env(safe-area-inset-bottom))}
+body.com-caixa main{padding-bottom:90px}
+.compra{cursor:pointer}
+.compra .topo{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.compra .topo b:last-child{font-size:18px}
+.compra .nomes{font-size:12.5px;color:var(--sub);margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -108,7 +117,7 @@ svg text{font-family:inherit}
   <section id="aba-lista">
     <div class="card">
       <div class="totais">
-        <div><div class="lbl">Já comprado</div><div class="val" id="tComprado">R$ 0,00</div></div>
+        <div><div class="lbl">Já pago no mês</div><div class="val" id="tComprado">R$ 0,00</div></div>
         <div><div class="lbl">Total previsto da lista</div><div class="val peq" id="tPrevisto">R$ 0,00</div>
           <div class="lbl" id="tFalta" style="margin-top:2px"></div></div>
       </div>
@@ -119,10 +128,6 @@ svg text{font-family:inherit}
       <div id="porForma" class="legenda" style="margin-top:10px"></div>
     </div>
 
-    <div class="card">
-      <div class="lbl" style="font-size:12px;color:var(--sub);margin-bottom:6px">Pagando com (vale para os próximos itens marcados)</div>
-      <div class="chips" id="formaChips"></div>
-    </div>
 
     <div id="listaVaziaAcoes" class="card hidden">
       <div class="vazio">Nenhum item neste mês ainda.</div>
@@ -135,13 +140,16 @@ svg text{font-family:inherit}
 
     <div class="titulo-sec"><span>No carrinho <span id="cOk"></span></span></div>
     <div class="card" id="listaOk" style="padding:4px 12px"></div>
+
+    <div class="titulo-sec"><span>Compras fechadas <span id="cCompras"></span></span></div>
+    <div id="listaCompras"></div>
   </section>
 
   <!-- ===== ABA GRÁFICO ===== -->
   <section id="aba-grafico" class="hidden">
     <div class="card">
       <div style="font-weight:600;margin-bottom:4px">Gasto por mês</div>
-      <div class="lbl" style="font-size:12px;color:var(--sub)">Soma dos itens marcados como comprados</div>
+      <div class="lbl" style="font-size:12px;color:var(--sub)">Valor pago nas compras fechadas</div>
       <div id="grafico" style="margin-top:10px"></div>
       <div class="legenda" id="legGrafico"></div>
     </div>
@@ -172,9 +180,9 @@ svg text{font-family:inherit}
 
     <div class="card">
       <div style="font-weight:600;margin-bottom:6px">Integração com Minhas Finanças</div>
-      <div class="lbl" style="font-size:13px;color:var(--sub);line-height:1.5">Envia o total do mês separado por forma de pagamento (Ticket, Débito, Crédito, Cartão do André). Pode reenviar: o valor é atualizado, não duplica.</div>
+      <div class="lbl" style="font-size:13px;color:var(--sub);line-height:1.5">Cada compra fechada no caixa vai sozinha para o Minhas Finanças, com o valor pago e a forma de pagamento (com a conta conectada). Se editar ou reabrir uma compra, o Finanças é atualizado.</div>
       <div id="integStatus" class="dica"></div>
-      <div class="acoes"><button class="btn" onclick="enviarFinancas()">Enviar mês para Finanças</button></div>
+      <div class="acoes"><button class="btn" onclick="sincronizarIntegracao(false)">Reenviar tudo agora</button></div>
       <div class="acoes"><button class="btn sec" onclick="copiarResumo()">Copiar resumo em texto</button></div>
     </div>
 
@@ -195,7 +203,34 @@ svg text{font-family:inherit}
   </section>
 </main>
 
+<div class="caixa hidden" id="caixaBar" onclick="abrirCompra()">
+  <div><div class="lbl">No carrinho · <span id="caixaN"></span></div><div class="val" id="caixaVal"></div></div>
+  <button class="btn">Fechar compra</button>
+</div>
 <button class="fab" id="fab" onclick="abrirItem()"><b>+</b> Adicionar item</button>
+
+<!-- Modal fechar compra -->
+<div class="modal-bg" id="modalCompra" onclick="if(event.target===this)fecharCompraModal()">
+  <div class="modal">
+    <h2 id="cTitulo">Fechar compra</h2>
+    <div class="dica" id="cResumo" style="margin-top:0"></div>
+    <label>Valor pago no caixa (R$)</label>
+    <input type="text" inputmode="decimal" id="cValor" oninput="atualizaCompra()" style="font-size:22px;font-weight:700">
+    <div id="cDif" class="lbl" style="font-size:13px;margin-top:5px"></div>
+    <label>Forma de pagamento</label>
+    <div class="chips" id="cFormas"></div>
+    <div id="cParcBox" class="hidden"><label>Parcelas</label><input type="number" id="cParc" min="1" max="24" value="1" inputmode="numeric"></div>
+    <div class="lin2">
+      <div><label>Data</label><input type="date" id="cData"></div>
+      <div><label>Mercado (opcional)</label><input type="text" id="cLocal" list="dlLocais" placeholder="Ex.: Atacadão"><datalist id="dlLocais"></datalist></div>
+    </div>
+    <div class="acoes">
+      <button class="btn perigo hidden" id="cReabrir" onclick="reabrirCompra()">Reabrir</button>
+      <button class="btn sec" onclick="fecharCompraModal()">Cancelar</button>
+      <button class="btn" onclick="salvarCompra()">Confirmar</button>
+    </div>
+  </div>
+</div>
 
 <nav class="abas">
   <button class="on" data-aba="lista" onclick="trocaAba('lista')"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Lista</button>
@@ -214,10 +249,6 @@ svg text{font-family:inherit}
     <div class="lin2">
       <div><label>Quantidade</label><input type="text" inputmode="decimal" id="mQtd" value="1" oninput="atualizaDica()"></div>
       <div><label>Valor unitário (R$)</label><input type="text" inputmode="decimal" id="mVu" placeholder="0,00" oninput="atualizaDica()"></div>
-    </div>
-    <div id="mPgBox">
-      <label>Pago com</label>
-      <select id="mPg"></select>
     </div>
     <div class="dica" id="mDica"></div>
     <div class="acoes">
@@ -277,7 +308,7 @@ let mesAtual = mesHoje();
 let abaAtual = 'lista';
 let editandoId = null;
 
-function estadoVazio(){ return {meses:{}, orcamento:{}, formaPadrao:'ticket', enviado:{}, updatedAt:0}; }
+function estadoVazio(){ return {meses:{}, orcamento:{}, formaPadrao:'ticket', updatedAt:0}; }
 function carregarLocal(){
   try{ const s = JSON.parse(localStorage.getItem(LS_KEY)); if(s && s.meses) return Object.assign(estadoVazio(), s); }catch(e){}
   return estadoVazio();
@@ -287,7 +318,10 @@ function salvar(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
   agendarNuvem();
 }
-function mes(m = mesAtual){ if(!S.meses[m]) S.meses[m] = {itens:[]}; return S.meses[m]; }
+function mes(m = mesAtual){ if(!S.meses[m]) S.meses[m] = {itens:[], compras:[]}; if(!S.meses[m].compras) S.meses[m].compras = []; return S.meses[m]; }
+const r2 = v => Math.round((v||0)*100)/100;
+const hojeISO = () => { const d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const dataBR = s => s ? s.slice(8,10)+'/'+s.slice(5,7) : '';
 
 /* ===================== UTIL ===================== */
 function mesHoje(){ const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'); }
@@ -329,69 +363,82 @@ function todosProdutos(){
 }
 
 /* ===================== RENDER LISTA ===================== */
+// comprado/porForma = valor PAGO nas compras fechadas; carrinho = itens marcados ainda não fechados
 function totaisMes(m = mesAtual){
-  const itens = (S.meses[m] || {itens:[]}).itens;
-  let comprado = 0, previsto = 0; const porForma = {};
-  itens.forEach(it => { const v = it.qtd * it.vu; previsto += v;
-    if(it.ok){ comprado += v; porForma[it.pg] = (porForma[it.pg]||0) + v; } });
-  return {comprado, previsto, porForma, n: itens.length, nOk: itens.filter(i=>i.ok).length};
+  const mm = S.meses[m] || {itens:[]}, itens = mm.itens, compras = mm.compras || [];
+  let previsto = 0, carrinho = 0, nCarrinho = 0, comprado = 0; const porForma = {};
+  itens.forEach(it => { const v = it.qtd * it.vu; previsto += v; if(it.ok && !it.compra){ carrinho += v; nCarrinho++; } });
+  compras.forEach(c => { comprado += c.valor; porForma[c.forma] = (porForma[c.forma]||0) + c.valor; });
+  return {comprado, previsto, porForma, carrinho, nCarrinho, compras, n: itens.length, nOk: itens.filter(i=>i.ok).length};
 }
 
 function linhaItem(it){
-  const sub = it.qtd * it.vu, h = historico(it.nome), f = formaPorId(it.pg);
+  const sub = it.qtd * it.vu, h = historico(it.nome);
   const det = it.vu > 0 ? `${fmtNum(it.qtd)} × ${brl(it.vu)}` : `${fmtNum(it.qtd)} un. · <i>sem preço</i>`;
   const ref = h ? ` · média ${brl(h.media)}` : '';
   return `<div class="item ${it.ok?'ok':''}">
-    <input type="checkbox" ${it.ok?'checked':''} onchange="marcar('${it.id}', this.checked)" aria-label="Comprado">
+    <input type="checkbox" ${it.ok?'checked':''} onchange="marcar('${it.id}', this.checked)" aria-label="No carrinho">
     <div class="info" onclick="abrirItem('${it.id}')">
       <div class="nome">${esc(it.nome)}</div>
       <div class="det">${det}${ref} ${tagComparacao(it.vu, h)}</div>
     </div>
-    <div class="sub" onclick="abrirItem('${it.id}')">${brl(sub)}${it.ok ? `<br><span class="pg" style="background:${f.cor}">${f.nome}</span>` : ''}</div>
+    <div class="sub" onclick="abrirItem('${it.id}')">${brl(sub)}</div>
   </div>`;
 }
 
 function renderLista(){
   const itens = mes().itens;
   const falta = itens.filter(i=>!i.ok).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
-  const ok = itens.filter(i=>i.ok);
+  const ok = itens.filter(i=>i.ok && !i.compra);
   document.getElementById('listaFalta').innerHTML = falta.length ? falta.map(linhaItem).join('') : `<div class="vazio">${itens.length ? 'Tudo comprado! 🎉' : 'Toque em “Adicionar item” para começar.'}</div>`;
-  document.getElementById('listaOk').innerHTML = ok.length ? ok.map(linhaItem).join('') : '<div class="vazio">Nada marcado ainda.</div>';
+  document.getElementById('listaOk').innerHTML = ok.length ? ok.map(linhaItem).join('') : '<div class="vazio">Marque os itens conforme coloca no carrinho.</div>';
+  const compras = (mes().compras||[]).slice().sort((a,b)=>b.data.localeCompare(a.data));
+  document.getElementById('cCompras').textContent = compras.length ? `(${compras.length})` : '';
+  document.getElementById('listaCompras').innerHTML = compras.length ? compras.map(c => {
+    const f = formaPorId(c.forma), its = mes().itens.filter(i => i.compra === c.id), dif = r2(c.valor - (c.soma||0));
+    return `<div class="card compra" onclick="abrirCompra('${c.id}')">
+      <div class="topo"><b>${dataBR(c.data)}${c.local ? ' · '+esc(c.local) : ''}</b><b>${brl(c.valor)}</b></div>
+      <div class="det" style="font-size:12.5px;color:var(--sub);margin-top:3px"><span class="pg" style="background:${f.cor};margin:0 4px 0 0">${f.nome}${c.parcelas>1?' '+c.parcelas+'×':''}</span>
+        ${its.length} ite${its.length===1?'m':'ns'}${Math.abs(dif)>=0.01 ? ` · lista ${brl(c.soma)} · <b style="color:${dif<0?'var(--desce)':'var(--sobe)'}">${dif<0?'desconto':'a mais'} ${brl(Math.abs(dif))}</b>` : ''}</div>
+      ${its.length ? `<div class="nomes">${its.map(i=>esc(i.nome)).join(', ')}</div>` : ''}</div>`; }).join('')
+    : '<div class="card"><div class="vazio" style="padding:10px">No caixa, toque em <b>Fechar compra</b> e informe o valor pago.</div></div>';
   document.getElementById('cFalta').textContent = falta.length ? `(${falta.length})` : '';
   document.getElementById('cOk').textContent = ok.length ? `(${ok.length})` : '';
+  const tc = totaisMes();
+  document.getElementById('caixaBar').classList.toggle('hidden', !tc.nCarrinho || abaAtual!=='lista');
+  document.body.classList.toggle('com-caixa', !!tc.nCarrinho && abaAtual==='lista');
+  document.getElementById('caixaN').textContent = `${tc.nCarrinho} ite${tc.nCarrinho===1?'m':'ns'}`;
+  document.getElementById('caixaVal').textContent = brl(tc.carrinho);
   document.getElementById('listaVaziaAcoes').classList.toggle('hidden', itens.length > 0 || !temMesAnterior());
   document.getElementById('btnCopiar').classList.toggle('hidden', !temMesAnterior());
 
   const t = totaisMes();
   document.getElementById('tComprado').textContent = brl(t.comprado);
   document.getElementById('tPrevisto').textContent = brl(t.previsto);
-  document.getElementById('tFalta').textContent = t.previsto - t.comprado > 0.004 ? `faltam ${brl(t.previsto - t.comprado)}` : '';
+  const pend = itens.filter(i=>!i.ok).reduce((a,i)=>a+i.qtd*i.vu,0);
+  document.getElementById('tFalta').textContent = pend > 0.004 ? `faltam ${brl(pend)} a comprar` : '';
   document.getElementById('porForma').innerHTML = FORMAS.filter(f => t.porForma[f.id]).map(f =>
     `<span><i style="background:${f.cor}"></i>${f.nome}: <b>${brl(t.porForma[f.id])}</b></span>`).join('');
 
   const orc = S.orcamento[mesAtual];
   document.getElementById('orcBox').classList.toggle('hidden', !orc);
   if(orc){
-    const p = t.comprado / orc * 100;
+    const gasto = t.comprado + t.carrinho, p = gasto / orc * 100;
     const b = document.getElementById('orcBarra');
     b.firstElementChild.style.width = Math.min(100, p) + '%';
     b.classList.toggle('estouro', p > 100);
     document.getElementById('orcTxt').textContent = p > 100
-      ? `Passou ${brl(t.comprado - orc)} do orçamento de ${brl(orc)}`
-      : `${p.toFixed(0)}% do orçamento de ${brl(orc)} · sobra ${brl(orc - t.comprado)}`;
+      ? `Passou ${brl(gasto - orc)} do orçamento de ${brl(orc)}${t.carrinho?' (contando o carrinho)':''}`
+      : `${p.toFixed(0)}% do orçamento de ${brl(orc)}${t.carrinho?' com o carrinho':''} · sobra ${brl(orc - gasto)}`;
   }
-
-  document.getElementById('formaChips').innerHTML = FORMAS.map(f =>
-    `<button class="chip ${S.formaPadrao===f.id?'on':''}" style="${S.formaPadrao===f.id?`background:${f.cor}`:''}" onclick="setForma('${f.id}')">${f.nome}</button>`).join('');
 }
 
 function temMesAnterior(){ return Object.keys(S.meses).some(m => m < mesAtual && S.meses[m].itens.length); }
 
 /* ===================== AÇÕES LISTA ===================== */
-function setForma(id){ S.formaPadrao = id; salvar(); renderLista(); }
 function marcar(id, v){
   const it = mes().itens.find(i => i.id === id); if(!it) return;
-  it.ok = v; if(v) it.pg = S.formaPadrao;
+  it.ok = v;
   salvar(); renderLista();
   if(v && !(it.vu > 0)){ abrirItem(id); toast('Informe o valor pago'); }
 }
@@ -403,7 +450,7 @@ function copiarMesAnterior(){
   S.meses[ant].itens.forEach(it => {
     if(atuais.has(chave(it.nome))) return;
     const h = historico(it.nome);
-    mes().itens.push({id:uid(), nome:it.nome, qtd:it.qtd, vu: h ? h.ultimo : it.vu, ok:false, pg:S.formaPadrao});
+    mes().itens.push({id:uid(), nome:it.nome, qtd:it.qtd, vu: h ? h.ultimo : it.vu, ok:false});
     atuais.add(chave(it.nome)); n++;
   });
   salvar(); renderLista(); toast(n ? `${n} itens trazidos de ${nomeMes(ant)}` : 'Os itens já estão na lista');
@@ -417,9 +464,6 @@ function abrirItem(id){
   document.getElementById('mNome').value = it ? it.nome : '';
   document.getElementById('mQtd').value = it ? fmtNum(it.qtd) : '1';
   document.getElementById('mVu').value = it && it.vu ? it.vu.toFixed(2).replace('.',',') : '';
-  document.getElementById('mPg').innerHTML = FORMAS.map(f => `<option value="${f.id}">${f.nome}</option>`).join('');
-  document.getElementById('mPg').value = it ? (it.pg || S.formaPadrao) : S.formaPadrao;
-  document.getElementById('mPgBox').classList.toggle('hidden', !(it && it.ok));
   document.getElementById('mExcluir').classList.toggle('hidden', !it);
   document.getElementById('dlProdutos').innerHTML = todosProdutos().map(p => `<option value="${esc(p)}">`).join('');
   document.getElementById('modalItem').classList.add('on');
@@ -450,19 +494,82 @@ function salvarItem(){
   const qtd = num(document.getElementById('mQtd').value) || 1, vu = num(document.getElementById('mVu').value);
   if(editandoId){
     const it = mes().itens.find(i => i.id === editandoId);
-    Object.assign(it, {nome, qtd, vu}); if(it.ok) it.pg = document.getElementById('mPg').value;
+    Object.assign(it, {nome, qtd, vu});
   } else {
     const ex = mes().itens.find(i => chave(i.nome) === chave(nome));
     if(ex && !confirm(`"${ex.nome}" já está na lista. Adicionar outro mesmo assim?`)) return;
-    mes().itens.push({id:uid(), nome, qtd, vu, ok:false, pg:S.formaPadrao});
+    mes().itens.push({id:uid(), nome, qtd, vu, ok:false});
   }
   document.getElementById('mVu')._editado = false;
   salvar(); fecharItem(); renderLista();
 }
 function excluirItem(){
   if(!confirm('Excluir este item?')) return;
+  const it = mes().itens.find(i => i.id === editandoId), c = it && it.compra && mes().compras.find(x => x.id === it.compra);
+  if(c){ c.itens = (c.itens||[]).filter(x => x !== editandoId); }
   mes().itens = mes().itens.filter(i => i.id !== editandoId);
   salvar(); fecharItem(); renderLista();
+}
+
+/* ===================== FECHAR COMPRA (CAIXA) ===================== */
+let compraId = null, compraForma = null;
+function abrirCompra(id){
+  compraId = id || null;
+  const c = id ? mes().compras.find(x => x.id === id) : null;
+  const its = c ? mes().itens.filter(i => i.compra === c.id) : mes().itens.filter(i => i.ok && !i.compra);
+  if(!c && !its.length) return toast('Marque os itens do carrinho primeiro');
+  const soma = r2(its.reduce((a,i)=>a+i.qtd*i.vu,0));
+  document.getElementById('cTitulo').textContent = c ? 'Compra fechada' : 'Fechar compra';
+  document.getElementById('cResumo').innerHTML = `${its.length} ite${its.length===1?'m':'ns'} · soma da lista: <b>${brl(soma)}</b>${its.some(i=>!(i.vu>0))?'<br><span style="color:var(--sobe)">Há itens sem preço na lista.</span>':''}`;
+  document.getElementById('cResumo')._soma = soma;
+  document.getElementById('cValor').value = (c ? c.valor : soma).toFixed(2).replace('.',',');
+  compraForma = c ? c.forma : (S.formaPadrao || 'ticket');
+  document.getElementById('cParc').value = c ? (c.parcelas||1) : 1;
+  const hoje = hojeISO();
+  document.getElementById('cData').value = c ? c.data : (hoje.slice(0,7)===mesAtual ? hoje : mesAtual+'-01');
+  document.getElementById('cLocal').value = c ? (c.local||'') : (S.ultimoLocal||'');
+  const locais = new Set(); Object.values(S.meses).forEach(m => (m.compras||[]).forEach(x => x.local && locais.add(x.local)));
+  document.getElementById('dlLocais').innerHTML = [...locais].map(l => `<option value="${esc(l)}">`).join('');
+  document.getElementById('cReabrir').classList.toggle('hidden', !c);
+  renderFormasCompra(); atualizaCompra();
+  document.getElementById('modalCompra').classList.add('on');
+  if(!c) setTimeout(()=>{ const el=document.getElementById('cValor'); el.focus(); el.select(); }, 60);
+}
+function renderFormasCompra(){
+  document.getElementById('cFormas').innerHTML = FORMAS.map(f =>
+    `<button class="chip ${compraForma===f.id?'on':''}" style="${compraForma===f.id?`background:${f.cor}`:''}" onclick="compraForma='${f.id}';renderFormasCompra()">${f.nome}</button>`).join('');
+  document.getElementById('cParcBox').classList.toggle('hidden', !['credito','andre'].includes(compraForma));
+}
+function atualizaCompra(){
+  const soma = document.getElementById('cResumo')._soma || 0, v = num(document.getElementById('cValor').value), d = r2(v - soma);
+  document.getElementById('cDif').innerHTML = !v ? '' : Math.abs(d) < 0.01 ? 'Igual à soma da lista.'
+    : d < 0 ? `<span style="color:var(--desce)">Desconto de <b>${brl(-d)}</b> em relação à lista.</span>`
+    : `<span style="color:var(--sobe)"><b>${brl(d)}</b> a mais que a soma da lista.</span>`;
+}
+function fecharCompraModal(){ document.getElementById('modalCompra').classList.remove('on'); }
+function salvarCompra(){
+  const valor = r2(num(document.getElementById('cValor').value));
+  if(!(valor > 0)) return toast('Informe o valor pago');
+  const data = document.getElementById('cData').value || hojeISO();
+  const parcelas = ['credito','andre'].includes(compraForma) ? Math.max(1, Math.min(24, parseInt(document.getElementById('cParc').value)||1)) : 1;
+  const local = document.getElementById('cLocal').value.trim();
+  if(compraId){
+    const c = mes().compras.find(x => x.id === compraId);
+    Object.assign(c, {valor, forma:compraForma, parcelas, data, local, atualizadoEm:Date.now()});
+  } else {
+    const its = mes().itens.filter(i => i.ok && !i.compra), c = {id:'c'+uid(), data, valor, forma:compraForma, parcelas, local,
+      soma: r2(its.reduce((a,i)=>a+i.qtd*i.vu,0)), itens: its.map(i=>i.id), atualizadoEm:Date.now()};
+    its.forEach(i => i.compra = c.id); mes().compras.push(c);
+  }
+  S.formaPadrao = compraForma; if(local) S.ultimoLocal = local;
+  salvar(); fecharCompraModal(); renderLista(); agendarIntegracao();
+  toast(compraId ? 'Compra atualizada' : `Compra de ${brl(valor)} registrada ✔`);
+}
+function reabrirCompra(){
+  if(!confirm('Reabrir esta compra? Os itens voltam para o carrinho e o lançamento sai do Finanças.')) return;
+  mes().itens.forEach(i => { if(i.compra === compraId) delete i.compra; });
+  mes().compras = mes().compras.filter(x => x.id !== compraId);
+  salvar(); fecharCompraModal(); renderLista(); agendarIntegracao();
 }
 
 /* ===================== GRÁFICO / ESTATÍSTICA ===================== */
@@ -535,37 +642,42 @@ function renderPrecos(){
 function renderAjustes(){
   document.getElementById('orcMesNome').textContent = nomeMes(mesAtual);
   const o = S.orcamento[mesAtual]; document.getElementById('orcInput').value = o ? o.toFixed(2).replace('.',',') : '';
-  const t = totaisMes(), env = S.enviado[mesAtual];
-  let txt = FORMAS.filter(f => t.porForma[f.id]).map(f => `${f.nome}: <b>${brl(t.porForma[f.id])}</b>`).join('<br>') || 'Nenhum item comprado neste mês.';
-  if(env) txt += `<br><span style="color:var(--sub)">Último envio: ${new Date(env).toLocaleString('pt-BR')}</span>`;
-  if(!db) txt += '<br><span style="color:var(--sobe)">Para enviar, configure o Firebase e entre com sua conta.</span>';
+  const t = totaisMes();
+  let txt = t.compras.length ? t.compras.map(c => `${dataBR(c.data)}${c.local?' · '+esc(c.local):''} · ${formaPorId(c.forma).nome}${c.parcelas>1?' '+c.parcelas+'×':''}: <b>${brl(c.valor)}</b>`).join('<br>')
+    : 'Nenhuma compra fechada neste mês.';
+  if(S.ultimoEnvio) txt += `<br><span style="color:var(--sub)">Última atualização do Finanças: ${new Date(S.ultimoEnvio).toLocaleString('pt-BR')}</span>`;
+  if(!db || !usuario) txt += '<br><span style="color:var(--sobe)">Para enviar, entre com sua conta (Sincronização, abaixo).</span>';
   document.getElementById('integStatus').innerHTML = txt;
   renderSync();
 }
 function salvaOrcamento(){ const v = num(document.getElementById('orcInput').value);
   if(v > 0) S.orcamento[mesAtual] = v; else delete S.orcamento[mesAtual]; salvar(); toast('Orçamento salvo'); }
 
-async function enviarFinancas(){
-  if(!db || !usuario) return toast('Entre com sua conta (Sincronização) primeiro');
-  const t = totaisMes(); const itens = mes().itens.filter(i => i.ok);
-  if(!itens.length) return toast('Nenhum item comprado neste mês');
-  const batch = db.batch();
-  FORMAS.forEach(f => {
-    const ref = db.collection(COL_INTEGRACAO).doc(`${mesAtual}_${f.id}`);
-    if(t.porForma[f.id]) batch.set(ref, {
-      mes: mesAtual, forma: f.id, formaNome: f.nome, valor: Math.round(t.porForma[f.id]*100)/100,
-      descricao: `Supermercado ${nomeMes(mesAtual)} (${f.nome})`, categoria: 'Mercado',
-      qtdItens: itens.filter(i => i.pg === f.id).length, origem: 'ListaCerta',
-      atualizadoEm: Date.now(), atualizadoPor: usuario.email });
-    else batch.delete(ref);
-  });
-  try{ await batch.commit(); S.enviado[mesAtual] = Date.now(); salvar(); renderAjustes(); toast('Enviado para Finanças ✔'); }
-  catch(e){ console.error(e); alert('Não foi possível enviar: ' + e.message + '\n\nVerifique as regras do Firestore para a coleção "' + COL_INTEGRACAO + '".'); }
+let timerInteg = null, nuvemPronta = false;
+function agendarIntegracao(){ if(!db || !usuario || !nuvemPronta) return; clearTimeout(timerInteg); timerInteg = setTimeout(() => sincronizarIntegracao(true), 1500); }
+const ordenado = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
+// Espelha TODAS as compras fechadas em integracaoCompras/{id da compra} (cria, atualiza e apaga)
+async function sincronizarIntegracao(silencioso){
+  if(!db || !usuario){ if(!silencioso) toast('Entre com sua conta (Sincronização) primeiro'); return; }
+  if(!nuvemPronta){ if(!silencioso) toast('Aguarde a sincronização terminar'); return; }
+  const want = {};
+  Object.keys(S.meses).forEach(m => (S.meses[m].compras || []).forEach(c => {
+    want[c.id] = {tipo:'compra', id:c.id, mes:c.data.slice(0,7), mesLista:m, data:c.data, forma:c.forma, formaNome:formaPorId(c.forma).nome,
+      valor:r2(c.valor), parcelas:c.parcelas||1, local:c.local||'', soma:r2(c.soma), qtdItens:(c.itens||[]).length, origem:'ListaCerta'}; }));
+  try{
+    const col = db.collection(COL_INTEGRACAO), snap = await col.get(), batch = db.batch(); let n = 0;
+    snap.forEach(d => { const w = want[d.id]; if(!w){ batch.delete(d.ref); n++; } else if(ordenado(w) === ordenado(d.data())) delete want[d.id]; });
+    Object.values(want).forEach(x => { batch.set(col.doc(x.id), x); n++; });
+    if(n) await batch.commit();
+    S.ultimoEnvio = Date.now(); try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+    if(abaAtual === 'ajustes') renderAjustes();
+    if(!silencioso) toast('Finanças atualizado ✔');
+  }catch(e){ console.error(e); if(!silencioso) alert('Não foi possível enviar: ' + e.message + '\n\nVerifique as regras do Firestore para a coleção "' + COL_INTEGRACAO + '".'); }
 }
 function copiarResumo(){
   const t = totaisMes();
-  let s = `🛒 ListaCerta · ${nomeMes(mesAtual)}\nTotal comprado: ${brl(t.comprado)}\n`;
-  FORMAS.forEach(f => { if(t.porForma[f.id]) s += `• ${f.nome}: ${brl(t.porForma[f.id])}\n`; });
+  let s = `🛒 ListaCerta · ${nomeMes(mesAtual)}\nTotal pago: ${brl(t.comprado)}\n`;
+  t.compras.forEach(c => { s += `• ${dataBR(c.data)}${c.local?' '+c.local:''} (${formaPorId(c.forma).nome}): ${brl(c.valor)}\n`; });
   navigator.clipboard?.writeText(s).then(()=>toast('Resumo copiado'), ()=>alert(s));
 }
 function exportar(){
@@ -587,6 +699,7 @@ function trocaAba(a){
   ['lista','grafico','precos','ajustes'].forEach(x => document.getElementById('aba-'+x).classList.toggle('hidden', x!==a));
   document.querySelectorAll('nav.abas button').forEach(b => b.classList.toggle('on', b.dataset.aba===a));
   document.getElementById('fab').classList.toggle('hidden', a!=='lista');
+  if(a!=='lista'){ document.getElementById('caixaBar').classList.add('hidden'); document.body.classList.remove('com-caixa'); }
   document.getElementById('mesNav').classList.toggle('hidden', a==='precos');
   render(); window.scrollTo(0,0);
 }
@@ -629,18 +742,19 @@ function iniciarFirebase(){
   auth = firebase.auth(); db = firebase.firestore();
   try{ db.enablePersistence({synchronizeTabs:true}).catch(()=>{}); }catch(e){}
   auth.onAuthStateChanged(u => {
-    usuario = u; if(unsub){ unsub(); unsub = null; }
+    usuario = u; nuvemPronta = false; if(unsub){ unsub(); unsub = null; }
     if(!u){ setSync('local'); renderSync(); return; }
     setSync('conectando…');
     unsub = db.collection(DOC_DADOS[0]).doc(DOC_DADOS[1]).onSnapshot(snap => {
       const r = snap.data();
-      if(!r){ agendarNuvem(); return; }                       // primeira vez: sobe os dados locais
+      if(!r){ nuvemPronta = true; agendarNuvem(); agendarIntegracao(); return; }   // primeira vez: sobe os dados locais
       if((r.updatedAt||0) > (S.updatedAt||0)){                 // versão da nuvem é mais nova
         aplicandoRemoto = true; S = Object.assign(estadoVazio(), r);
         localStorage.setItem(LS_KEY, JSON.stringify(S)); aplicandoRemoto = false;
-        if(!document.getElementById('modalItem').classList.contains('on')) render();
+        if(!document.getElementById('modalItem').classList.contains('on') && !document.getElementById('modalCompra').classList.contains('on')) render();
       } else if((r.updatedAt||0) < (S.updatedAt||0)) agendarNuvem();
       setSync('☁ sincronizado');
+      if(!nuvemPronta){ nuvemPronta = true; agendarIntegracao(); }
     }, e => { console.error(e); setSync('⚠ sem permissão'); });
     renderSync();
   });
