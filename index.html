@@ -163,6 +163,21 @@ body.com-caixa main{padding-bottom:90px}
   </section>
 
   <!-- ===== ABA PREÇOS ===== -->
+  <!-- ===== ABA COMPRAS ===== -->
+  <section id="aba-compras" class="hidden">
+    <div class="card">
+      <div class="lbl" style="font-size:12px;color:var(--sub)">Total pago no mês</div>
+      <div class="val" id="cpTotal" style="font-size:26px;font-weight:800"></div>
+      <div class="lbl" id="cpSub" style="font-size:12.5px;color:var(--sub)"></div>
+    </div>
+    <div class="titulo-sec"><span>Por forma de pagamento</span></div>
+    <div class="card" id="cpFormas"></div>
+    <div class="titulo-sec"><span>Compras do mês</span></div>
+    <div id="cpLista"></div>
+    <div class="titulo-sec"><span>Últimos 6 meses</span></div>
+    <div class="card" style="padding:6px 10px"><table class="tabela" id="cpMeses"></table></div>
+  </section>
+
   <section id="aba-precos" class="hidden">
     <input type="text" class="busca" id="buscaPreco" placeholder="🔎 Buscar produto..." oninput="renderPrecos()">
     <div class="card" style="padding:6px 10px">
@@ -180,7 +195,7 @@ body.com-caixa main{padding-bottom:90px}
 
     <div class="card">
       <div style="font-weight:600;margin-bottom:6px">Integração com Minhas Finanças</div>
-      <div class="lbl" style="font-size:13px;color:var(--sub);line-height:1.5">Cada compra fechada no caixa vai sozinha para o Minhas Finanças, com o valor pago e a forma de pagamento (com a conta conectada). Se editar ou reabrir uma compra, o Finanças é atualizado.</div>
+      <div class="lbl" style="font-size:13px;color:var(--sub);line-height:1.5">Cada compra fechada no caixa vai sozinha para o Minhas Finanças, com o valor pago e a forma de pagamento (com a conta conectada). Se editar ou reabrir uma compra, o Finanças é atualizado.<br>Os cartões de benefício (vale-alimentação) que aparecem na hora de pagar são cadastrados no Minhas Finanças, em Ajustes → Cartões de benefício.</div>
       <div id="integStatus" class="dica"></div>
       <div class="acoes"><button class="btn" onclick="sincronizarIntegracao(false)">Reenviar tudo agora</button></div>
       <div class="acoes"><button class="btn sec" onclick="copiarResumo()">Copiar resumo em texto</button></div>
@@ -235,6 +250,7 @@ body.com-caixa main{padding-bottom:90px}
 <nav class="abas">
   <button class="on" data-aba="lista" onclick="trocaAba('lista')"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Lista</button>
   <button data-aba="grafico" onclick="trocaAba('grafico')"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Gráfico</button>
+  <button data-aba="compras" onclick="trocaAba('compras')"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>Compras</button>
   <button data-aba="precos" onclick="trocaAba('precos')"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>Preços</button>
   <button data-aba="ajustes" onclick="trocaAba('ajustes')"><svg class="ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ajustes</button>
 </nav>
@@ -293,13 +309,35 @@ const FIREBASE_CONFIG = {
 const DOC_DADOS = ['compras', 'casa'];          // onde ficam as listas (compartilhado com o André)
 const COL_INTEGRACAO = 'integracaoCompras';     // onde o app de Finanças vai ler os totais
 
-const FORMAS = [
-  {id:'ticket', nome:'Ticket',        cor:'#e07a1f'},
-  {id:'debito', nome:'Débito',        cor:'#2b7a78'},
-  {id:'credito',nome:'Crédito',       cor:'#7b5ea7'},
-  {id:'andre',  nome:'Cartão André',  cor:'#3a6ea5'},
+// Formas de pagamento. Os cartões de benefício (vale-alimentação) vêm do Minhas Finanças (Ajustes → Cartões de benefício),
+// cada um com seu id ("ben:<id>"). Sem conexão com o Finanças, aparecem genéricos ('ticket' = seu benefício, 'andre_beneficio').
+let benFin = (()=>{ try{ return JSON.parse(localStorage.getItem('lc-bencards')) || []; }catch(e){ return []; } })();
+let nomeP2 = localStorage.getItem('lc-nomep2') || 'André';
+const BEN_CORES = ['#e07a1f','#b8860b','#c2185b','#00897b','#8d6e63','#5c6bc0'];
+const FIXAS = [
+  {id:'debito',       nome:'Débito',  cor:'#2b7a78'},
+  {id:'credito',      nome:'Crédito', cor:'#7b5ea7'},
+  {id:'andre_debito', get nome(){ return 'Débito '+nomeP2; }, cor:'#3a6ea5'},
 ];
-const formaPorId = id => FORMAS.find(f => f.id === id) || FORMAS[0];
+const GENERICAS = [
+  {id:'ticket',          nome:'Vale-alimentação', cor:'#e07a1f'},
+  {id:'andre_beneficio', get nome(){ return 'Benefício '+nomeP2; }, cor:'#b8860b'},
+  {id:'andre',           get nome(){ return 'Cartão '+nomeP2; },    cor:'#6b7a8f', oculto:true},
+];
+const formasBen = () => benFin.map((c,i) => ({id:'ben:'+c.id, nome:c.nome+(c.who==='p2' && !c.nome.toLowerCase().includes(nomeP2.toLowerCase())?' ('+nomeP2+')':''), cor:BEN_CORES[i%BEN_CORES.length], encerrado:!!c.encerrado, who:c.who}));
+function FORMAS_ATIVAS(){
+  const b = formasBen().filter(f => !f.encerrado);
+  if(!b.length) return [GENERICAS[0], FIXAS[0], FIXAS[1], GENERICAS[1], FIXAS[2]];
+  return [...b.filter(f=>f.who!=='p2'), FIXAS[0], FIXAS[1], ...b.filter(f=>f.who==='p2'), FIXAS[2]];
+}
+const todasFormas = () => [...formasBen(), ...FIXAS, ...GENERICAS];
+function formaPorId(id){
+  const f = todasFormas().find(f => f.id === id); if(f) return f;
+  let n = null; Object.values(S.meses).some(m => (m.compras||[]).some(c => c.forma===id && c.formaNome && (n = c.formaNome)));
+  return {id, nome: n || 'Outro', cor:'#888'};
+}
+const ordemForma = id => { const i = todasFormas().findIndex(f => f.id === id); return i < 0 ? 99 : i; };
+const PARCELA = ['credito','andre'];
 
 /* ===================== ESTADO ===================== */
 const LS_KEY = 'minhasCompras.v1'; // (nome interno mantido)
@@ -417,7 +455,7 @@ function renderLista(){
   document.getElementById('tPrevisto').textContent = brl(t.previsto);
   const pend = itens.filter(i=>!i.ok).reduce((a,i)=>a+i.qtd*i.vu,0);
   document.getElementById('tFalta').textContent = pend > 0.004 ? `faltam ${brl(pend)} a comprar` : '';
-  document.getElementById('porForma').innerHTML = FORMAS.filter(f => t.porForma[f.id]).map(f =>
+  document.getElementById('porForma').innerHTML = Object.keys(t.porForma).sort((a,b)=>ordemForma(a)-ordemForma(b)).map(formaPorId).map(f =>
     `<span><i style="background:${f.cor}"></i>${f.nome}: <b>${brl(t.porForma[f.id])}</b></span>`).join('');
 
   const orc = S.orcamento[mesAtual];
@@ -523,7 +561,7 @@ function abrirCompra(id){
   document.getElementById('cResumo').innerHTML = `${its.length} ite${its.length===1?'m':'ns'} · soma da lista: <b>${brl(soma)}</b>${its.some(i=>!(i.vu>0))?'<br><span style="color:var(--sobe)">Há itens sem preço na lista.</span>':''}`;
   document.getElementById('cResumo')._soma = soma;
   document.getElementById('cValor').value = (c ? c.valor : soma).toFixed(2).replace('.',',');
-  compraForma = c ? c.forma : (S.formaPadrao || 'ticket');
+  compraForma = c ? c.forma : (FORMAS_ATIVAS().some(f => f.id === S.formaPadrao) ? S.formaPadrao : FORMAS_ATIVAS()[0].id);
   document.getElementById('cParc').value = c ? (c.parcelas||1) : 1;
   const hoje = hojeISO();
   document.getElementById('cData').value = c ? c.data : (hoje.slice(0,7)===mesAtual ? hoje : mesAtual+'-01');
@@ -536,9 +574,10 @@ function abrirCompra(id){
   if(!c) setTimeout(()=>{ const el=document.getElementById('cValor'); el.focus(); el.select(); }, 60);
 }
 function renderFormasCompra(){
-  document.getElementById('cFormas').innerHTML = FORMAS.map(f =>
+  const lista = FORMAS_ATIVAS(); if(!lista.some(f => f.id === compraForma)) lista.push(formaPorId(compraForma));
+  document.getElementById('cFormas').innerHTML = lista.map(f =>
     `<button class="chip ${compraForma===f.id?'on':''}" style="${compraForma===f.id?`background:${f.cor}`:''}" onclick="compraForma='${f.id}';renderFormasCompra()">${f.nome}</button>`).join('');
-  document.getElementById('cParcBox').classList.toggle('hidden', !['credito','andre'].includes(compraForma));
+  document.getElementById('cParcBox').classList.toggle('hidden', !PARCELA.includes(compraForma));
 }
 function atualizaCompra(){
   const soma = document.getElementById('cResumo')._soma || 0, v = num(document.getElementById('cValor').value), d = r2(v - soma);
@@ -551,13 +590,13 @@ function salvarCompra(){
   const valor = r2(num(document.getElementById('cValor').value));
   if(!(valor > 0)) return toast('Informe o valor pago');
   const data = document.getElementById('cData').value || hojeISO();
-  const parcelas = ['credito','andre'].includes(compraForma) ? Math.max(1, Math.min(24, parseInt(document.getElementById('cParc').value)||1)) : 1;
+  const parcelas = PARCELA.includes(compraForma) ? Math.max(1, Math.min(24, parseInt(document.getElementById('cParc').value)||1)) : 1;
   const local = document.getElementById('cLocal').value.trim();
   if(compraId){
     const c = mes().compras.find(x => x.id === compraId);
-    Object.assign(c, {valor, forma:compraForma, parcelas, data, local, atualizadoEm:Date.now()});
+    Object.assign(c, {valor, forma:compraForma, formaNome:formaPorId(compraForma).nome, parcelas, data, local, atualizadoEm:Date.now()});
   } else {
-    const its = mes().itens.filter(i => i.ok && !i.compra), c = {id:'c'+uid(), data, valor, forma:compraForma, parcelas, local,
+    const its = mes().itens.filter(i => i.ok && !i.compra), c = {id:'c'+uid(), data, valor, forma:compraForma, formaNome:formaPorId(compraForma).nome, parcelas, local,
       soma: r2(its.reduce((a,i)=>a+i.qtd*i.vu,0)), itens: its.map(i=>i.id), atualizadoEm:Date.now()};
     its.forEach(i => i.compra = c.id); mes().compras.push(c);
   }
@@ -581,13 +620,14 @@ function renderGrafico(){
   const max = Math.max(1, ...dados.map(d => d.comprado), ...meses.map(m => S.orcamento[m]||0)) * 1.12;
   const media = comDados.length ? comDados.reduce((a,d)=>a+d.comprado,0)/comDados.length : 0;
   const y = v => pt + (H - pt - pb) * (1 - v/max);
+  const formasG = [...new Set(dados.flatMap(d => Object.keys(d.porForma)))].sort((a,b)=>ordemForma(a)-ordemForma(b)).map(formaPorId);
   let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gasto por mês">`;
   dados.forEach((d,i) => {
     const x = pl + i*bw + bw*0.15, w = bw*0.7, atual = d.m === mesAtual;
     if(d.comprado > 0){
       // barras empilhadas por forma de pagamento
       let base = H - pb;
-      FORMAS.forEach(f => { const v = d.porForma[f.id]; if(!v) return;
+      formasG.forEach(f => { const v = d.porForma[f.id]; if(!v) return;
         const h = (H-pt-pb) * v/max; base -= h;
         svg += `<rect x="${x}" y="${base}" width="${w}" height="${h}" fill="${f.cor}" opacity="${atual?1:.75}"><title>${nomeMes(d.m)} · ${f.nome}: ${brl(v)}</title></rect>`; });
       if(atual || dados.length <= 6 || i % 2 === (11 % 2))
@@ -602,7 +642,7 @@ function renderGrafico(){
                  + `<text x="${pl+2}" y="${y(media)-3}" font-size="8.5" text-anchor="start" fill="#10241b">média ${Math.round(media)}</text>`;
   svg += `<line x1="${pl}" x2="${W-pl}" y1="${H-pb}" y2="${H-pb}" stroke="#e5e2d8"/></svg>`;
   document.getElementById('grafico').innerHTML = comDados.length ? svg : '<div class="vazio">Marque itens como comprados para ver o gráfico.</div>';
-  document.getElementById('legGrafico').innerHTML = FORMAS.map(f => `<span><i style="background:${f.cor}"></i>${f.nome}</span>`).join('')
+  document.getElementById('legGrafico').innerHTML = formasG.map(f => `<span><i style="background:${f.cor}"></i>${f.nome}</span>`).join('')
     + '<span>┄ média</span>' + (Object.keys(S.orcamento).length ? '<span><i style="background:#c0392b;height:3px"></i>orçamento</span>' : '');
 
   // estatísticas
@@ -624,6 +664,36 @@ function renderGrafico(){
   document.getElementById('variacoes').innerHTML = vars.length ? `<table class="tabela"><tr><th>Produto</th><th style="text-align:right">Agora</th><th style="text-align:right">Média</th><th></th></tr>`
     + vars.map(v => `<tr><td>${esc(v.it.nome)}</td><td class="n">${brl(v.it.vu)}</td><td class="n">${brl(v.h.media)}</td><td class="n">${tagComparacao(v.it.vu, v.h)}</td></tr>`).join('') + '</table>'
     : '<div class="vazio">Aparece a partir do segundo mês de uso.</div>';
+}
+
+/* ===================== ABA COMPRAS (por forma de pagamento) ===================== */
+function linhaCompra(c, m){
+  const f = formaPorId(c.forma), its = (S.meses[m]||{itens:[]}).itens.filter(i => i.compra === c.id), dif = r2(c.valor - (c.soma||0));
+  return `<div class="card compra" onclick="${m===mesAtual?`abrirCompra('${c.id}')`:''}">
+    <div class="topo"><b>${dataBR(c.data)}${c.local ? ' · '+esc(c.local) : ''}</b><b>${brl(c.valor)}</b></div>
+    <div class="det" style="font-size:12.5px;color:var(--sub);margin-top:3px"><span class="pg" style="background:${f.cor};margin:0 4px 0 0">${esc(f.nome)}${c.parcelas>1?' '+c.parcelas+'×':''}</span>
+      ${its.length} ite${its.length===1?'m':'ns'}${Math.abs(dif)>=0.01 && c.soma ? ` · <span style="color:${dif<0?'var(--desce)':'var(--sobe)'}">${dif<0?'desconto':'a mais'} ${brl(Math.abs(dif))}</span>` : ''}</div>
+    ${its.length ? `<div class="nomes">${its.map(i=>esc(i.nome)).join(', ')}</div>` : ''}</div>`;
+}
+function renderComprasAba(){
+  const t = totaisMes(), cs = t.compras.slice().sort((a,b)=>a.data.localeCompare(b.data));
+  const ant = totaisMes(somaMes(mesAtual,-1)).comprado;
+  document.getElementById('cpTotal').textContent = brl(t.comprado);
+  document.getElementById('cpSub').innerHTML = `${cs.length} compra${cs.length===1?'':'s'} fechada${cs.length===1?'':'s'}`
+    + (ant ? ` · mês anterior ${brl(ant)} <b style="color:${t.comprado>ant?'var(--sobe)':'var(--desce)'}">${t.comprado>ant?'▲':'▼'} ${Math.abs((t.comprado-ant)/ant*100).toFixed(0)}%</b>` : '')
+    + (t.carrinho ? `<br>+ ${brl(t.carrinho)} no carrinho, ainda não fechado` : '');
+  const ids = Object.keys(t.porForma).sort((a,b)=>ordemForma(a)-ordemForma(b));
+  document.getElementById('cpFormas').innerHTML = ids.length ? ids.map(id => { const f = formaPorId(id), v = t.porForma[id], n = cs.filter(c=>c.forma===id).length, p = v/t.comprado*100;
+    return `<div style="padding:8px 0;border-bottom:1px solid var(--linha)">
+      <div style="display:flex;justify-content:space-between;gap:8px"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${f.cor};margin-right:6px"></i><b>${esc(f.nome)}</b> <span style="color:var(--sub);font-size:12.5px">· ${n} compra${n===1?'':'s'}</span></span><b>${brl(v)}</b></div>
+      <div class="barra" style="margin-top:6px"><div style="width:${p}%;background:${f.cor}"></div></div>
+      <div style="font-size:11.5px;color:var(--sub);text-align:right;margin-top:2px">${p.toFixed(0)}% do mês</div></div>`; }).join('').replace(/border-bottom:1px solid var\(--linha\)">(?![\s\S]*border-bottom)/,'">')
+    : '<div class="vazio">Nenhuma compra fechada neste mês.</div>';
+  document.getElementById('cpLista').innerHTML = cs.length ? cs.map(c => linhaCompra(c, mesAtual)).join('') : '';
+  const meses = [0,1,2,3,4,5].map(i => somaMes(mesAtual, -i));
+  document.getElementById('cpMeses').innerHTML = `<tr><th>Mês</th><th>Formas</th><th style="text-align:right">Total</th></tr>` + meses.map(m => { const tm = totaisMes(m);
+    const chips = Object.keys(tm.porForma).sort((a,b)=>ordemForma(a)-ordemForma(b)).map(id => { const f = formaPorId(id); return `<span title="${esc(f.nome)}: ${brl(tm.porForma[id])}" style="display:inline-block;font-size:10.5px;color:#fff;background:${f.cor};border-radius:6px;padding:0 5px;margin:1px">${esc(f.nome.split(' ')[0])} ${Math.round(tm.porForma[id])}</span>`; }).join('');
+    return `<tr onclick="mesAtual='${m}';render()" style="cursor:pointer;${m===mesAtual?'background:var(--verde-claro)':''}"><td style="white-space:nowrap">${nomeMes(m,true)}/${m.slice(2,4)}</td><td>${chips||'<span style="color:var(--sub)">—</span>'}</td><td class="n"><b>${tm.comprado?brl(tm.comprado):'—'}</b></td></tr>`; }).join('');
 }
 
 /* ===================== PREÇOS ===================== */
@@ -696,7 +766,7 @@ function importar(ev){
 /* ===================== NAVEGAÇÃO ===================== */
 function trocaAba(a){
   abaAtual = a;
-  ['lista','grafico','precos','ajustes'].forEach(x => document.getElementById('aba-'+x).classList.toggle('hidden', x!==a));
+  ['lista','compras','grafico','precos','ajustes'].forEach(x => document.getElementById('aba-'+x).classList.toggle('hidden', x!==a));
   document.querySelectorAll('nav.abas button').forEach(b => b.classList.toggle('on', b.dataset.aba===a));
   document.getElementById('fab').classList.toggle('hidden', a!=='lista');
   if(a!=='lista'){ document.getElementById('caixaBar').classList.add('hidden'); document.body.classList.remove('com-caixa'); }
@@ -709,11 +779,12 @@ function render(){
   if(abaAtual==='lista') renderLista();
   if(abaAtual==='grafico') renderGrafico();
   if(abaAtual==='precos') renderPrecos();
+  if(abaAtual==='compras') renderComprasAba();
   if(abaAtual==='ajustes') renderAjustes();
 }
 
 /* ===================== FIREBASE / SINCRONIZAÇÃO ===================== */
-let db = null, auth = null, usuario = null, timerNuvem = null, unsub = null, aplicandoRemoto = false;
+let db = null, auth = null, usuario = null, timerNuvem = null, unsub = null, unsubFin = null, aplicandoRemoto = false;
 function setSync(t){ document.getElementById('syncStatus').textContent = t; }
 function renderSync(){
   const info = document.getElementById('syncInfo'), btns = document.getElementById('syncBtns');
@@ -742,9 +813,17 @@ function iniciarFirebase(){
   auth = firebase.auth(); db = firebase.firestore();
   try{ db.enablePersistence({synchronizeTabs:true}).catch(()=>{}); }catch(e){}
   auth.onAuthStateChanged(u => {
-    usuario = u; nuvemPronta = false; if(unsub){ unsub(); unsub = null; }
+    usuario = u; nuvemPronta = false; if(unsub){ unsub(); unsub = null; } if(unsubFin){ unsubFin(); unsubFin = null; }
     if(!u){ setSync('local'); renderSync(); return; }
     setSync('conectando…');
+    // cartões de benefício cadastrados no Minhas Finanças
+    unsubFin = db.collection('casas').doc('principal').onSnapshot(snap => {
+      const d = snap.data() || {};
+      benFin = (d.benCards || []).map(c => ({id:c.id, nome:c.nome, who:c.who||'p1', encerrado:!!c.encerrado}));
+      nomeP2 = (d.people && d.people.p2) || 'André';
+      try{ localStorage.setItem('lc-bencards', JSON.stringify(benFin)); localStorage.setItem('lc-nomep2', nomeP2); }catch(e){}
+      if(document.getElementById('modalCompra').classList.contains('on')) renderFormasCompra(); else render();
+    }, e => console.warn('Cartões do Finanças:', e.code || e.message));
     unsub = db.collection(DOC_DADOS[0]).doc(DOC_DADOS[1]).onSnapshot(snap => {
       const r = snap.data();
       if(!r){ nuvemPronta = true; agendarNuvem(); agendarIntegracao(); return; }   // primeira vez: sobe os dados locais
